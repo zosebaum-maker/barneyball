@@ -141,9 +141,37 @@ tr.math td{background:var(--soft);text-align:left;white-space:normal;padding:14p
 </style>
 <main class="wrap">
 
+<style>
+[hidden]{display:none!important}
+
+.stack td::before{font-family:Barlow,system-ui,sans-serif!important;font-weight:600}
+.mlogo{flex:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.3))}
+.mgrcell{display:flex;align-items:center;gap:10px}
+td.top3{white-space:normal;min-width:200px}
+td.top3>div{margin:2px 0 8px;font-weight:600;line-height:1.25}
+td.top3 .t3p{font-family:"Courier Prime",ui-monospace,monospace;font-weight:700;margin-left:4px}
+td.top3 .tag .tb{width:24px;height:24px;font-size:9px}
+.herologo{display:flex;justify-content:center;margin-bottom:8px}
+.hrow.head .hl{display:flex;align-items:center;gap:8px}
+.prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 30px}
+@media(max-width:900px){.prizes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.prizes{grid-template-columns:minmax(0,1fr)}}
+.prize{background:var(--card);color:var(--ink);border:2px solid #0a2a20;border-top:8px solid var(--gold);border-radius:4px;box-shadow:4px 4px 0 rgba(0,0,0,.35);padding:14px 16px}
+.prize .cat{font:700 15px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:#4f5d56}
+.prize .win{font:700 28px/1.1 "Barlow Condensed",sans-serif;margin:6px 0 2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.prize .win a{color:var(--field2)}
+.prize .val{font:700 24px "Courier Prime",ui-monospace,monospace}
+.prize .ru{font-size:16px;color:#4f5d56;margin-top:4px}
+.pz{display:inline-block;background:var(--gold);color:#14201b;font:700 13px Barlow,sans-serif;border-radius:999px;padding:2px 9px;margin:4px 4px 0 0;white-space:nowrap}
+.pzline{font-size:18px;color:var(--chalk);margin:10px auto 0;max-width:62ch}
+.pzline b{color:var(--gold)}
+</style>
 <section class="view" id="v-standings">
   <h2>Standings</h2>
   <div id="standBox"></div>
+  <h2 class="pzh">Bonus prize winners</h2>
+  <p class="note">A cash prize goes to the manager whose lineup leads the league in each category. Lineups are the same 17 hitters and 8 pitchers used for scoring. Ties share the prize.</p>
+  <div class="prizes" id="prizeBox"></div>
 </section>
 
 <style>
@@ -297,6 +325,11 @@ tr.math td{background:var(--soft);text-align:left;white-space:normal;padding:14p
     <div><h3>Pitching points</h3><ul>
       <li>Win: 50 for a starter, 30 for a reliever</li>
       <li>Save 20 · Loss −10 · Error −5</li>
+    </ul></div>
+    <div><h3>Bonus cash prizes</h3><ul>
+      <li>A cash prize for the league leader in each of six categories: home runs, RBI, runs, team batting average, saves and wins.</li>
+      <li>Each manager is measured on his best lineup: the same 17 hitters and 8 pitchers used for scoring.</li>
+      <li>Ties share the prize.</li>
     </ul></div>
   </div>
   </section>
@@ -541,6 +574,12 @@ html.big .b2::before,html.big .b2::after{display:none}
     const label = m ? m.name : teams.join(', ');
     renderBoard(r); renderAdd(r, label, m); renderLineup(r); renderBench(r, D.players.filter(p => uniq.includes(p.t)));
     $('heroTitle').textContent = m ? `${m.name}'s lineup` : `Best lineup: ${teams.join(' · ')}`;
+    { let hl = $('heroLogo'); if (!hl) { hl = document.createElement('div'); hl.id = 'heroLogo'; hl.className = 'herologo'; $('heroTitle').before(hl); }
+      hl.innerHTML = m && mgrMode() ? mgrLogo(DRAFT.managers.indexOf(m), 120) : ''; hl.hidden = !hl.innerHTML; }
+    { const won = m && mgrMode() ? prizesWonBy(DRAFT.managers.indexOf(m)) : [];
+      let el = $('pzLine'); if (!el) { el = document.createElement('p'); el.id = 'pzLine'; el.className = 'pzline'; $('heroSub').after(el); }
+      el.hidden = !won.length;
+      el.innerHTML = won.length ? `Bonus prizes won: <b>${won.map(p => `${p.label} (${p.fmt(p.top)})`).join(', ')}</b>` : ''; }
     $('heroSub').textContent = uniq.length < 3
       ? 'The same team is picked twice. Its players only count once.'
       : (m ? `${m.name}'s teams: ${teams.map(t => D.teams[t]).join(', ')}. ` : '') + 'This is the best lineup that can be made from these three teams.';
@@ -549,15 +588,103 @@ html.big .b2::before,html.big .b2::after{display:none}
   function setManager(i) { $('mgrSel').value = i; recompute(); }
 
   // ---- standings ----
+  // ---- bonus cash prize categories ----
+  const PRIZES = [
+    { k: 'HR', label: 'Home runs', fmt: v => v.toLocaleString() },
+    { k: 'RBI', label: 'RBI', fmt: v => v.toLocaleString() },
+    { k: 'R', label: 'Runs', fmt: v => v.toLocaleString() },
+    { k: 'AVG', label: 'Team average', fmt: v => fmtAvg(v) },
+    { k: 'SV', label: 'Saves', fmt: v => v.toLocaleString() },
+    { k: 'W', label: 'Wins', fmt: v => v.toLocaleString() },
+  ];
+  function prizeStats(r) {
+    const H = r.hit.lineup.filter(s => s.player).map(s => s.player.h), P = [...r.sp, ...r.rp].map(x => x.player.p);
+    const sum = (a, k) => a.reduce((t, x) => t + x[k], 0);
+    return { HR: sum(H, 'HR'), RBI: sum(H, 'RBI'), R: sum(H, 'R'), AVG: Math.round(r.hit.avg * 1000) / 1000, SV: sum(P, 'SV'), W: sum(P, 'W') };
+  }
+  let PRIZE_RESULTS = null;
+  function computePrizes() {
+    const all = DRAFT.managers.map((m, i) => ({ m, i, st: prizeStats(Engine.scoreManager(D.players, m.teams)) }));
+    PRIZE_RESULTS = PRIZES.map(c => {
+      const sorted = [...all].sort((a, b) => b.st[c.k] - a.st[c.k]);
+      const top = sorted[0].st[c.k];
+      const winners = sorted.filter(x => x.st[c.k] === top);
+      const next = sorted.find(x => x.st[c.k] !== top);
+      return { ...c, top, winners, next };
+    });
+    return PRIZE_RESULTS;
+  }
+
+  // ---- manager logos: original vintage badges with initials ----
+  function initialsOf(i) {
+    const name = DRAFT.managers[i].name.trim();
+    if (name.length <= 2) return name.toUpperCase();
+    const first = name[0].toUpperCase();
+    const clash = DRAFT.managers.some((m, j) => j !== i && m.name.trim()[0]?.toUpperCase() === first);
+    return clash ? first + name[1].toLowerCase() : first;
+  }
+  const C = { g: '#0f3b2e', g2: '#16523f', r: '#d6203a', y: '#f2c14e', c: '#f4ecd6', d: '#0a2a20' };
+  const LOGO_STYLES = [
+    // 0 stitched patch, script letter
+    t => `<circle cx="50" cy="50" r="48" fill="${C.r}"/><circle cx="50" cy="50" r="41" fill="${C.c}"/><circle cx="50" cy="50" r="37" fill="none" stroke="${C.g}" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="50" y="${t.length > 1 ? 63 : 67}" font-family="Yellowtail,cursive" font-size="${t.length > 1 ? 38 : 52}" fill="${C.g}" text-anchor="middle">${t}</text>`,
+    // 1 shield, block letter
+    t => `<path d="M50 4 L92 15 V47 C92 73 73 89 50 97 C27 89 8 73 8 47 V15 Z" fill="${C.g}" stroke="${C.y}" stroke-width="5"/>
+      <text x="50" y="${t.length > 1 ? 63 : 67}" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${t.length > 1 ? 40 : 52}" fill="${C.c}" stroke="${C.r}" stroke-width="3" paint-order="stroke" text-anchor="middle">${t}</text>`,
+    // 2 diamond
+    t => `<rect x="17" y="17" width="66" height="66" rx="5" transform="rotate(45 50 50)" fill="${C.r}" stroke="${C.c}" stroke-width="4"/><rect x="24" y="24" width="52" height="52" rx="3" transform="rotate(45 50 50)" fill="none" stroke="${C.c}" stroke-width="1.5"/>
+      <text x="50" y="${t.length > 1 ? 61 : 64}" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${t.length > 1 ? 30 : 40}" fill="${C.c}" text-anchor="middle">${t}</text>`,
+    // 3 baseball with seams
+    t => `<circle cx="50" cy="50" r="46" fill="${C.c}" stroke="#bda97c" stroke-width="3"/>
+      <path d="M22 14 C38 34 38 66 22 86" fill="none" stroke="${C.r}" stroke-width="2.5"/><path d="M78 14 C62 34 62 66 78 86" fill="none" stroke="${C.r}" stroke-width="2.5"/>
+      <path d="M22 14 C38 34 38 66 22 86" fill="none" stroke="${C.r}" stroke-width="7" stroke-dasharray="1.5 5" opacity=".8"/><path d="M78 14 C62 34 62 66 78 86" fill="none" stroke="${C.r}" stroke-width="7" stroke-dasharray="1.5 5" opacity=".8"/>
+      <text x="50" y="${t.length > 1 ? 61 : 65}" font-family="Georgia,'Times New Roman',serif" font-weight="700" font-size="${t.length > 1 ? 30 : 42}" fill="${C.g}" text-anchor="middle">${t}</text>`,
+    // 4 octagon
+    t => `<polygon points="31,4 69,4 96,31 96,69 69,96 31,96 4,69 4,31" fill="${C.y}" stroke="${C.g}" stroke-width="5"/><polygon points="34,12 66,12 88,34 88,66 66,88 34,88 12,66 12,34" fill="none" stroke="${C.g}" stroke-width="1.5"/>
+      <text x="50" y="${t.length > 1 ? 63 : 67}" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${t.length > 1 ? 40 : 52}" fill="${C.g}" text-anchor="middle">${t}</text>`,
+    // 5 roundel with stars
+    t => `<circle cx="50" cy="50" r="48" fill="${C.g}"/><circle cx="50" cy="50" r="34" fill="${C.c}"/>
+      <text x="9.5" y="54" font-size="11" fill="${C.y}" text-anchor="middle">★</text><text x="90.5" y="54" font-size="11" fill="${C.y}" text-anchor="middle">★</text>
+      <text x="50" y="${t.length > 1 ? 61 : 65}" font-family="Yellowtail,cursive" font-size="${t.length > 1 ? 30 : 42}" fill="${C.r}" text-anchor="middle">${t}</text>`,
+    // 6 felt pennant square
+    t => `<rect x="6" y="6" width="88" height="88" rx="10" fill="${C.c}" stroke="${C.g}" stroke-width="6"/><rect x="9" y="9" width="82" height="16" fill="${C.r}"/><rect x="9" y="75" width="82" height="16" fill="${C.r}"/>
+      <text x="50" y="${t.length > 1 ? 62 : 66}" font-family="'Barlow Condensed',sans-serif" font-weight="700" font-size="${t.length > 1 ? 38 : 48}" fill="${C.g}" text-anchor="middle">${t}</text>`,
+    // 7 home plate
+    t => `<path d="M8 8 H92 V58 L50 95 L8 58 Z" fill="${C.c}" stroke="${C.r}" stroke-width="5" stroke-linejoin="round"/><path d="M15 15 H85 V55 L50 86 L15 55 Z" fill="none" stroke="${C.g}" stroke-width="1.5"/>
+      <text x="50" y="${t.length > 1 ? 56 : 60}" font-family="Yellowtail,cursive" font-size="${t.length > 1 ? 34 : 46}" fill="${C.g}" text-anchor="middle">${t}</text>`,
+  ];
+  function mgrLogo(i, size = 48) {
+    if (!mgrMode() || !DRAFT.managers[i]) return '';
+    const t = esc(initialsOf(i));
+    return `<svg class="mlogo" width="${size}" height="${size}" viewBox="0 0 100 100" aria-hidden="true">${LOGO_STYLES[i % LOGO_STYLES.length](t)}</svg>`;
+  }
+  function topThree(r) {
+    const hs = r.hit.lineup.filter(s => s.player).map(s => ({ p: s.player, pts: Engine.hitterPoints(s.player.h).total }));
+    const ps = [...r.sp, ...r.rp].map(x => ({ p: x.player, pts: x.pts }));
+    const seen = new Set(), out = [];
+    for (const x of [...hs, ...ps].sort((a, b) => b.pts - a.pts)) { if (seen.has(x.p.id)) continue; seen.add(x.p.id); out.push(x); if (out.length === 3) break; }
+    return out;
+  }
+  const prizesWonBy = i => (PRIZE_RESULTS || []).filter(p => p.winners.some(w => w.i === i));
+
   function renderStandings() {
+    document.querySelector('.pzh').hidden = $('prizeBox').hidden = !DRAFT.managers.length;
+    document.querySelector('.pzh').nextElementSibling.hidden = !DRAFT.managers.length;
     if (!DRAFT.managers.length) {
       $('standBox').innerHTML = `<p class="note">The standings will appear here once the draft results are added. Until then, use <a href="#lineup">Score three teams</a> to try any three teams.</p>`;
       return;
     }
+    computePrizes();
+    $('prizeBox').innerHTML = PRIZE_RESULTS.map(p => {
+      const names = p.winners.map(w => `${mgrLogo(w.i, 34)} <a href="#lineup" data-teams="${esc(w.m.teams.join(','))}" data-mgr="${w.i}">${esc(w.m.name)}</a>`).join(' & ');
+      const tie = p.winners.length > 1 ? ' (tie, prize shared)' : '';
+      const ru = p.next ? `Runner-up: ${esc(p.next.m.name)}, ${p.fmt(p.next.st[p.k])}` : '';
+      return `<div class="prize"><div class="cat">${p.label}</div><div class="win">${names}${tie}</div><div class="val">${p.fmt(p.top)}</div><div class="ru">${ru}</div></div>`;
+    }).join('');
     const rows = DRAFT.managers.map((m, i) => ({ m, i, r: Engine.scoreManager(D.players, m.teams) })).sort((a, b) => b.r.total - a.r.total);
     const lead = rows[0].r.total;
-    $('standBox').innerHTML = `<p class="note">Tap a manager's name to see his lineup and how every point was added up. Tap any MLB team to see all of its players and their stats.</p><div class="scroll"><table class="stack"><thead><tr><th class="l">Place</th><th class="l">Manager</th><th class="l">Teams</th><th>Hitters</th><th>Batting avg</th><th>Starters</th><th>Relievers</th><th>Total</th><th>Behind leader</th></tr></thead><tbody>` +
-      rows.map((x, i) => `<tr><td>${i + 1}</td><td class="nm l"><a href="#lineup" data-teams="${esc(x.m.teams.join(','))}" data-mgr="${x.i}">${esc(x.m.name)}</a></td><td class="l">${x.m.teams.map(t => `<div style="margin:3px 0"><a href="#teams" data-team="${esc(t)}" class="tl">${badge(t)}<u>${esc(D.teams[t] || t)}</u></a></div>`).join('')}</td><td>${x.r.hit.counting.toLocaleString()}</td><td>${x.r.hit.avgPts}</td><td>${x.r.spPts.toLocaleString()}</td><td>${x.r.rpPts.toLocaleString()}</td><td class="pts">${x.r.total.toLocaleString()}</td><td>${i ? (lead - x.r.total).toLocaleString() : '–'}</td></tr>`).join('') + `</tbody></table></div>`;
+    $('standBox').innerHTML = `<p class="note">Tap a manager's name to see his lineup and how every point was added up. Tap any MLB team to see all of its players and their stats.</p><div class="scroll"><table class="stack"><thead><tr><th class="l">Place</th><th class="l">Manager</th><th class="l">Teams</th><th class="l">Top 3 players</th><th>Hitters</th><th>Batting avg</th><th>Starters</th><th>Relievers</th><th>Total</th><th>Behind leader</th></tr></thead><tbody>` +
+      rows.map((x, i) => `<tr><td>${i + 1}</td><td class="nm l"><div class="mgrcell">${mgrLogo(x.i, 54)}<a href="#lineup" data-teams="${esc(x.m.teams.join(','))}" data-mgr="${x.i}">${esc(x.m.name)}</a></div>${prizesWonBy(x.i).length ? '<div>' + prizesWonBy(x.i).map(p => `<span class="pz">${p.label}</span>`).join('') + '</div>' : ''}</td><td class="l">${x.m.teams.map(t => `<div style="margin:3px 0"><a href="#teams" data-team="${esc(t)}" class="tl">${badge(t)}<u>${esc(D.teams[t] || t)}</u></a></div>`).join('')}</td><td class="l top3">${topThree(x.r).map(t => `<div>${esc(t.p.n)} <span class="t3p">${t.pts.toLocaleString()}</span><span class="tag">${badge(t.p.t)}${esc(D.teams[t.p.t])}</span></div>`).join('')}</td><td>${x.r.hit.counting.toLocaleString()}</td><td>${x.r.hit.avgPts}</td><td>${x.r.spPts.toLocaleString()}</td><td>${x.r.rpPts.toLocaleString()}</td><td class="pts">${x.r.total.toLocaleString()}</td><td>${i ? (lead - x.r.total).toLocaleString() : '–'}</td></tr>`).join('') + `</tbody></table></div>`;
   }
 
   // ---- top players ----
@@ -603,7 +730,7 @@ html.big .b2::before,html.big .b2::after{display:none}
     return [1, 2, 3].map(i => `<label for="${key}t${i}">Team ${i}<select id="${key}t${i}"></select></label>`).join('');
   }
   function getSide(key) {
-    if (mgrMode()) { const m = DRAFT.managers[+$(key + 'm').value]; return { label: m.name, teams: m.teams }; }
+    if (mgrMode()) { const mi = +$(key + 'm').value, m = DRAFT.managers[mi]; return { label: m.name, teams: m.teams, logo: mgrLogo(mi, 40) }; }
     const teams = [1, 2, 3].map(i => $(key + 't' + i).value);
     return { label: teams.join(' · '), teams };
   }
@@ -614,7 +741,7 @@ html.big .b2::before,html.big .b2::after{display:none}
     $('h2hSum').innerHTML = diff === 0 ? `It's a dead tie at <b>${ra.total.toLocaleString()}</b> points.` :
       `<b>${esc(diff > 0 ? A.label : B.label)}</b> wins by <b>${Math.abs(diff).toLocaleString()}</b> points, ${Math.max(ra.total, rb.total).toLocaleString()} to ${Math.min(ra.total, rb.total).toLocaleString()}.`;
     const cell = (v, w) => `<div class="${w ? 'win' : ''}"><span class="pv">${n(v)}</span></div>`;
-    const head = `<div class="hrow head"><div></div><div>${esc(A.label)}</div><div>${esc(B.label)}</div></div>`;
+    const head = `<div class="hrow head"><div></div><div class="hl">${A.logo || ''}${esc(A.label)}</div><div class="hl">${B.logo || ''}${esc(B.label)}</div></div>`;
     $('h2hTotals').innerHTML = head + [
       ['Hitters', ra.hit.counting, rb.hit.counting], ['Batting average', ra.hit.avgPts, rb.hit.avgPts],
       ['Starters', ra.spPts, rb.spPts], ['Relievers', ra.rpPts, rb.rpPts]
@@ -688,6 +815,7 @@ html.big .b2::before,html.big .b2::after{display:none}
     hot?.snapshot?.(() => ({ t: pick(), m: $('mgrSel').value, pool: $('poolSel').value, h2h: Object.fromEntries([...document.querySelectorAll('#sideA select,#sideB select')].map(x => [x.id, x.value])) }));
     $('topKind').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { topKind = b.dataset.k; renderTop(); } });
     $('topPos').addEventListener('change', renderTop);
+    if (mgrMode()) computePrizes();
     recompute(); renderStandings(); renderPool(); renderTop(); renderH2H(); route();
     document.addEventListener('click', e => {
       const b = e.target.closest('button.mb'); if (b) toggleMath(b);
