@@ -279,7 +279,7 @@ footer{padding-bottom:22px!important}
 </style>
 <section class="view" id="v-teams">
   <h2>MLB teams</h2>
-  <p class="note">Pick a Major League team to see every player who counts for it under league rules (his Opening Day team, or the team that called him up), with his 2026 points. Batting average isn't in these numbers because it's scored once for the whole lineup.</p>
+  <p class="note">Pick a Major League team to see every player who counts for it under league rules (his Opening Day team, or the team that called him up), with his 2026 points. Points include each hitter's own batting average. The team batting average is scored separately, once for the whole lineup.</p>
   <label class="teampick" for="poolSel">Choose an MLB team<select id="poolSel"></select></label>
   <h3 id="poolTitle"></h3>
   <div class="scroll"><table class="cards" id="poolHit"></table></div>
@@ -295,7 +295,7 @@ footer{padding-bottom:22px!important}
 </style>
 <section class="view" id="v-top">
   <h2>Top players</h2>
-  <p class="note">The highest-scoring players in baseball under league scoring, using full 2026 stats. Batting average isn't included in hitters' points because it's scored once for the whole lineup.</p>
+  <p class="note">The highest-scoring players in baseball under league scoring, using full 2026 stats. Hitters' points include their own batting average. The team batting average is scored separately, once for the whole lineup.</p>
   <div class="seg" id="topKind" role="group" aria-label="Player type">
     <button type="button" data-k="h" aria-pressed="true">Hitters</button>
     <button type="button" data-k="SP" aria-pressed="false">Starting pitchers</button>
@@ -378,7 +378,8 @@ footer{padding-bottom:22px!important}
       <li>Single 1 · Double 2 · Triple 3 · Home run 4</li>
       <li>RBI 2 · Run scored 2 · Walk 1 · Error −5</li>
       <li>Team batting average: total hits ÷ total at-bats for all 17 hitters, counted once. A .267 average is worth 267 points.</li>
-      <li>A hitter with fewer than 250 at-bats counts as a .250 hitter in the team average.</li>
+      <li>Each hitter also earns his own batting average as points: .266 = 266 points.</li>
+      <li>A hitter with fewer than 250 at-bats counts as a .250 hitter, both for his own points and in the team average.</li>
     </ul></div>
     <div><h3>Pitching points</h3><ul>
       <li>Win: 50 for a starter, 30 for a reliever</li>
@@ -504,7 +505,7 @@ html.big .b2::before,html.big .b2::after{display:none}
   // ---- the math, written out ----
   function calcGrid(lines, total) {
     return `<div class="calc"><div class="k hd">Stat</div><div class="hd">Count</div><div class="hd">× Points</div><div class="hd">= Total</div>` +
-      lines.map(([k, c, e]) => `<div class="k">${k}</div><div>${c}</div><div>× ${e}</div><div>${n((c * e) || 0)}</div>`).join('') +
+      lines.map(([k, c, e, t]) => `<div class="k">${k}</div><div>${c}</div><div>× ${e}</div><div>${n(t ?? ((c * e) || 0))}</div>`).join('') +
       `<div class="k sum">Player total</div><div class="sum"></div><div class="sum"></div><div class="sum">${n(total)}</div></div>`;
   }
   const canPlay = p => {
@@ -529,6 +530,8 @@ html.big .b2::before,html.big .b2::after{display:none}
       ['Doubles', h['2B'], 2], ['Triples', h['3B'], 3], ['Home runs', h.HR, 4],
       ['RBI', h.RBI, 2], ['Runs scored', h.R, 2], ['Walks', h.BB, 1], ['Errors', h.E, -5],
     ];
+    const pa = Engine.playerAvg(h);
+    lines.push([h.AB < 250 ? `Batting average <small class="tag" style="display:inline">(under 250 at-bats, counted as .250)</small>` : `Batting average <small class="tag" style="display:inline">(${h.H} hits ÷ ${h.AB} at-bats = ${fmtAvg(pa)})</small>`, fmtAvg(pa), '1,000', Math.round(pa * 1000)]);
     const avgTxt = h.AB < 250
       ? `For the team batting average: he had ${h.AB} at-bats, under 250, so he counts as a .250 hitter, ${nf(Engine.avgHits(h))} hits instead of his real ${h.H}.`
       : `For the team batting average: his ${h.H} hits and ${h.AB} at-bats (${h.AB ? fmtAvg(h.H / h.AB) : '–'}) go into the team totals.`;

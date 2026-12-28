@@ -5,11 +5,14 @@
   const SP_SLOTS = 4, RP_SLOTS = 4;
   const AB_MIN = 250, AB_MIN_AVG = 0.250;
 
+  // A hitter's own batting average, as the league scores it: under 250 AB he counts as .250.
+  function playerAvg(h) { return h.AB < AB_MIN ? AB_MIN_AVG : Math.round((h.H / h.AB) * 1000) / 1000; }
   function hitterPoints(h) {
     const singles = h.H - h['2B'] - h['3B'] - h.HR;
     const parts = {
       '1B': singles * 1, '2B': h['2B'] * 2, '3B': h['3B'] * 3, 'HR': h.HR * 4,
       'RBI': h.RBI * 2, 'BB': h.BB * 1, 'R': h.R * 2, 'E': h.E * -5,
+      'AVG': Math.round(playerAvg(h) * 1000),
     };
     let total = 0; for (const k in parts) total += parts[k];
     return { total, parts, singles };
@@ -126,6 +129,6 @@
     return { hit, sp, rp, spPts, rpPts, total: hit.total + spPts + rpPts, poolSize: mine.length };
   }
 
-  const api = { HITTER_SLOTS, hitterPoints, pitcherPoints, avgHits, scoreManager, bestHitters, eligible };
+  const api = { HITTER_SLOTS, hitterPoints, playerAvg, pitcherPoints, avgHits, scoreManager, bestHitters, eligible };
   if (typeof module !== 'undefined') module.exports = api; else root.Engine = api;
 })(this);
