@@ -1,1 +1,10 @@
-{"managers": []}
+{"managers":[
+{"name":"Gary","pick":1,"teams":["LAD","CLE","BOS"]},
+{"name":"ML","pick":2,"teams":["NYY","PIT","WSH"]},
+{"name":"Steve","pick":3,"teams":["NYM","BAL","KC"]},
+{"name":"Eric","pick":4,"teams":["ATL","DET","TB"]},
+{"name":"KD","pick":5,"teams":["PHI","SD","AZ"]},
+{"name":"Brian","pick":6,"teams":["HOU","CHC","TEX"]},
+{"name":"Ray","pick":7,"teams":["MIL","CIN","ATH"]},
+{"name":"Bob","pick":8,"teams":["TOR","SEA","SF"]}
+]}
