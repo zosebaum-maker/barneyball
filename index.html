@@ -60,6 +60,11 @@ nav a[aria-current=page]{background:var(--chalk);color:var(--field)}
       <a href="#h2h">Head-to-head</a>
       <a href="#rules">Rules</a>
     </nav>
+    <div class="fs" role="group" aria-label="Text size">
+  <button type="button" id="fsDown" aria-label="Make text smaller">A−</button>
+  <span>Text</span>
+  <button type="button" id="fsUp" aria-label="Make text bigger">A+</button>
+</div>
   </div>
 </header>
 
@@ -181,6 +186,31 @@ td.top3 .t3p{font-family:"Courier Prime",ui-monospace,monospace;font-weight:700;
 .medal{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 15px "Barlow Condensed",sans-serif;color:#14201b;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
 .medal.m1{background:#f2c14e}.medal.m2{background:#d3d6d4}.medal.m3{background:#d9a066}
 @media(max-width:600px){.sttab td.pts{font-size:28px}td.top3{min-width:0}}
+
+.bhm{display:none}
+@media(max-width:600px){
+ .sttab tbody tr{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plc mgr pts" "plc mgr bh" "tms tms tms" "top top top";column-gap:12px;row-gap:6px;align-items:center;padding:14px!important}
+ .sttab td{padding:0!important;display:block}
+ .sttab td::before{display:none!important}
+ .sttab td.plc{grid-area:plc;align-self:start}
+ .sttab td.mgr{grid-area:mgr;align-self:start}
+ .sttab td.pts{grid-area:pts;text-align:right;font-size:30px!important;align-self:end;line-height:1}
+ .sttab td.bh{grid-area:bh;text-align:right;align-self:start;font-size:0}
+ .sttab td.bh .bhm{display:inline;font:600 15px Barlow,sans-serif;color:#4f5d56}
+ .sttab td.tms{grid-area:tms;border-top:1px solid var(--rule)!important;padding-top:10px!important;margin-top:4px}
+ .sttab td.top3{grid-area:top}
+ .sttab td.top3::before{display:block!important;content:'Top players';float:none;width:auto;margin:0 0 4px;font:700 14px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.06em;color:#4f5d56}
+ .sttab .place{width:40px;height:40px;font-size:22px}
+ .sttab .mgrcell{gap:8px}
+ .sttab .mgrcell a{font-size:24px}
+ .sttab .mlogo{width:46px;height:46px}
+ .sttab .ribs{margin-top:6px}
+ .sttab .rib{font-size:13px}
+}
+/* text size control lives in the header */
+.fs{position:static!important;box-shadow:none;margin:4px auto 0;background:rgba(244,236,214,.95)}
+.fs button{min-width:46px;min-height:44px;font-size:18px}
+footer{padding-bottom:22px!important}
 .prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 30px}
 @media(max-width:900px){.prizes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.prizes{grid-template-columns:minmax(0,1fr)}}
@@ -451,11 +481,6 @@ footer{padding-bottom:84px!important}
 html.big .b2{flex-wrap:wrap;justify-content:center;row-gap:0}
 html.big .b2::before,html.big .b2::after{display:none}
 </style>
-<div class="fs" role="group" aria-label="Text size">
-  <button type="button" id="fsDown" aria-label="Make text smaller">A−</button>
-  <span>Text</span>
-  <button type="button" id="fsUp" aria-label="Make text bigger">A+</button>
-</div>
 <footer>
   <div class="wrap">
     <p>Stats courtesy of MLB Advanced Media, L.P. 2026 regular season, final.</p>
@@ -717,12 +742,12 @@ html.big .b2::before,html.big .b2::after{display:none}
     const ribbon = p => `<span class="rib">${ROSETTE}${p.label}</span>`;
     $('standBox').innerHTML = `<p class="note">Tap a manager's name to see his lineup and how every point was added up. Tap a team badge to see that team's players.</p><div class="scroll"><table class="stack sttab"><thead><tr><th class="l">Place</th><th class="l">Manager</th><th class="l">Teams</th><th class="l">Top 3 players</th><th>Total</th><th>Behind</th></tr></thead><tbody>` +
       rows.map((x, i) => `<tr>
-        <td class="l"><span class="place p${i + 1}">${i + 1}</span></td>
-        <td class="nm l"><div class="mgrcell">${mgrLogo(x.i, 54)}<a href="#lineup" data-teams="${esc(x.m.teams.join(','))}" data-mgr="${x.i}">${esc(x.m.name)}</a></div>${prizesWonBy(x.i).length ? '<div class="ribs">' + prizesWonBy(x.i).map(ribbon).join('') + '</div>' : ''}</td>
-        <td class="l"><div class="tbrow">${x.m.teams.map(t => `<a href="#teams" data-team="${esc(t)}" class="tbl" title="${esc(D.teams[t] || t)}" aria-label="${esc(D.teams[t] || t)}">${badge(t)}</a>`).join('')}</div></td>
+        <td class="l plc"><span class="place p${i + 1}">${i + 1}</span></td>
+        <td class="nm l mgr"><div class="mgrcell">${mgrLogo(x.i, 54)}<a href="#lineup" data-teams="${esc(x.m.teams.join(','))}" data-mgr="${x.i}">${esc(x.m.name)}</a></div>${prizesWonBy(x.i).length ? '<div class="ribs">' + prizesWonBy(x.i).map(ribbon).join('') + '</div>' : ''}</td>
+        <td class="l tms"><div class="tbrow">${x.m.teams.map(t => `<a href="#teams" data-team="${esc(t)}" class="tbl" title="${esc(D.teams[t] || t)}" aria-label="${esc(D.teams[t] || t)}">${badge(t)}</a>`).join('')}</div></td>
         <td class="l top3">${topThree(x.r).map(t => `<div>${badge(t.p.t)}<span class="t3n">${esc(t.p.n)}</span><span class="t3p">${t.pts.toLocaleString()}</span></div>`).join('')}</td>
         <td class="pts">${x.r.total.toLocaleString()}</td>
-        <td>${i ? '−' + (lead - x.r.total).toLocaleString() : '–'}</td></tr>`).join('') + `</tbody></table></div>`;
+        <td class="bh">${i ? '−' + (lead - x.r.total).toLocaleString() : '–'}<span class="bhm">${i ? (lead - x.r.total).toLocaleString() + ' behind' : 'Leader'}</span></td></tr>`).join('') + `</tbody></table></div>`;
   }
 
   // ---- top players ----
