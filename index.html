@@ -153,6 +153,34 @@ td.top3 .t3p{font-family:"Courier Prime",ui-monospace,monospace;font-weight:700;
 td.top3 .tag .tb{width:24px;height:24px;font-size:9px}
 .herologo{display:flex;justify-content:center;margin-bottom:8px}
 .hrow.head .hl{display:flex;align-items:center;gap:8px}
+
+.sttab td{vertical-align:middle}
+.place{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;font:700 24px "Barlow Condensed",sans-serif;background:#e3d6b0;color:#14201b}
+.place.p1{background:#f2c14e}.place.p2{background:#d3d6d4}.place.p3{background:#d9a066}
+.tbrow{display:flex;gap:6px}
+.tbl{display:inline-flex;min-width:44px;min-height:44px;align-items:center;justify-content:center;text-decoration:none}
+.tbrow .tb{width:42px;height:42px;font-size:13px;margin:0}
+td.top3{min-width:230px}
+td.top3>div{display:flex;align-items:center;gap:6px;margin:3px 0;font-weight:600;line-height:1.2}
+td.top3 .tb{width:24px;height:24px;font-size:8.5px;margin:0;box-shadow:none}
+td.top3 .t3n{flex:1 1 auto}
+td.top3 .t3p{font-family:"Courier Prime",ui-monospace,monospace;font-weight:700;margin-left:6px}
+.sttab td.pts{font-size:26px}
+.ros{width:20px;height:20px;flex:none}
+.ribs{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.rib{display:inline-flex;align-items:center;gap:4px;background:#0f3b2e;color:#f2c14e;font:700 14px Barlow,sans-serif;padding:3px 14px 3px 6px;clip-path:polygon(0 0,100% 0,calc(100% - 8px) 50%,100% 100%,0 100%);border-left:3px solid #f2c14e}
+.prize .cat{display:flex;align-items:center;gap:6px}
+.prize .cat .ros{width:26px;height:26px}
+.pzlist{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
+.pzlist li{display:flex;align-items:center;gap:8px;font-weight:700;font-size:17px;padding:4px 0;border-bottom:1px solid var(--rule)}
+.pzlist li:last-child{border-bottom:0}
+.pzlist li.first{font-size:22px}
+.pzlist a{color:var(--field2);flex:1 1 auto}
+.pzlist .pv{font:700 18px "Courier Prime",ui-monospace,monospace}
+.pzlist li.first .pv{font-size:22px}
+.medal{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;font:700 15px "Barlow Condensed",sans-serif;color:#14201b;flex:none;box-shadow:inset 0 0 0 2px rgba(0,0,0,.18)}
+.medal.m1{background:#f2c14e}.medal.m2{background:#d3d6d4}.medal.m3{background:#d9a066}
+@media(max-width:600px){.sttab td.pts{font-size:28px}td.top3{min-width:0}}
 .prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 30px}
 @media(max-width:900px){.prizes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.prizes{grid-template-columns:minmax(0,1fr)}}
@@ -602,6 +630,7 @@ html.big .b2::before,html.big .b2::after{display:none}
     const sum = (a, k) => a.reduce((t, x) => t + x[k], 0);
     return { HR: sum(H, 'HR'), RBI: sum(H, 'RBI'), R: sum(H, 'R'), AVG: Math.round(r.hit.avg * 1000) / 1000, SV: sum(P, 'SV'), W: sum(P, 'W') };
   }
+  const ROSETTE = `<svg class="ros" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 13 L4 23 L8 21 L10 24 L12 15 Z M17 13 L20 23 L16 21 L14 24 L12 15 Z" fill="#d6203a"/><circle cx="12" cy="9" r="8" fill="#f2c14e" stroke="#9a6b12" stroke-width="1.5"/><circle cx="12" cy="9" r="4.5" fill="none" stroke="#9a6b12" stroke-width="1.2"/><path d="M12 6.2l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3z" fill="#9a6b12"/></svg>`;
   let PRIZE_RESULTS = null;
   function computePrizes() {
     const all = DRAFT.managers.map((m, i) => ({ m, i, st: prizeStats(Engine.scoreManager(D.players, m.teams)) }));
@@ -610,7 +639,7 @@ html.big .b2::before,html.big .b2::after{display:none}
       const top = sorted[0].st[c.k];
       const winners = sorted.filter(x => x.st[c.k] === top);
       const next = sorted.find(x => x.st[c.k] !== top);
-      return { ...c, top, winners, next };
+      return { ...c, top, winners, next, ranked: sorted };
     });
     return PRIZE_RESULTS;
   }
@@ -676,15 +705,24 @@ html.big .b2::before,html.big .b2::after{display:none}
     }
     computePrizes();
     $('prizeBox').innerHTML = PRIZE_RESULTS.map(p => {
-      const names = p.winners.map(w => `${mgrLogo(w.i, 34)} <a href="#lineup" data-teams="${esc(w.m.teams.join(','))}" data-mgr="${w.i}">${esc(w.m.name)}</a>`).join(' & ');
-      const tie = p.winners.length > 1 ? ' (tie, prize shared)' : '';
-      const ru = p.next ? `Runner-up: ${esc(p.next.m.name)}, ${p.fmt(p.next.st[p.k])}` : '';
-      return `<div class="prize"><div class="cat">${p.label}</div><div class="win">${names}${tie}</div><div class="val">${p.fmt(p.top)}</div><div class="ru">${ru}</div></div>`;
+      let place = 0, prev = null;
+      const top = p.ranked.map((x, k) => { if (x.st[p.k] !== prev) { place = k + 1; prev = x.st[p.k]; } return { ...x, place }; }).filter(x => x.place <= 3);
+      const tie = p.winners.length > 1 ? '<div class="ru">Tie for first: prize shared</div>' : '';
+      return `<div class="prize"><div class="cat">${ROSETTE}${p.label}</div><ol class="pzlist">` +
+        top.map(x => `<li class="${x.place === 1 ? 'first' : ''}"><span class="medal m${x.place}">${x.place}</span>${mgrLogo(x.i, x.place === 1 ? 40 : 30)}<a href="#lineup" data-teams="${esc(x.m.teams.join(','))}" data-mgr="${x.i}">${esc(x.m.name)}</a><span class="pv">${p.fmt(x.st[p.k])}</span></li>`).join('') +
+        `</ol>${tie}</div>`;
     }).join('');
     const rows = DRAFT.managers.map((m, i) => ({ m, i, r: Engine.scoreManager(D.players, m.teams) })).sort((a, b) => b.r.total - a.r.total);
     const lead = rows[0].r.total;
-    $('standBox').innerHTML = `<p class="note">Tap a manager's name to see his lineup and how every point was added up. Tap any MLB team to see all of its players and their stats.</p><div class="scroll"><table class="stack"><thead><tr><th class="l">Place</th><th class="l">Manager</th><th class="l">Teams</th><th class="l">Top 3 players</th><th>Hitters</th><th>Batting avg</th><th>Starters</th><th>Relievers</th><th>Total</th><th>Behind leader</th></tr></thead><tbody>` +
-      rows.map((x, i) => `<tr><td>${i + 1}</td><td class="nm l"><div class="mgrcell">${mgrLogo(x.i, 54)}<a href="#lineup" data-teams="${esc(x.m.teams.join(','))}" data-mgr="${x.i}">${esc(x.m.name)}</a></div>${prizesWonBy(x.i).length ? '<div>' + prizesWonBy(x.i).map(p => `<span class="pz">${p.label}</span>`).join('') + '</div>' : ''}</td><td class="l">${x.m.teams.map(t => `<div style="margin:3px 0"><a href="#teams" data-team="${esc(t)}" class="tl">${badge(t)}<u>${esc(D.teams[t] || t)}</u></a></div>`).join('')}</td><td class="l top3">${topThree(x.r).map(t => `<div>${esc(t.p.n)} <span class="t3p">${t.pts.toLocaleString()}</span><span class="tag">${badge(t.p.t)}${esc(D.teams[t.p.t])}</span></div>`).join('')}</td><td>${x.r.hit.counting.toLocaleString()}</td><td>${x.r.hit.avgPts}</td><td>${x.r.spPts.toLocaleString()}</td><td>${x.r.rpPts.toLocaleString()}</td><td class="pts">${x.r.total.toLocaleString()}</td><td>${i ? (lead - x.r.total).toLocaleString() : '–'}</td></tr>`).join('') + `</tbody></table></div>`;
+    const ribbon = p => `<span class="rib">${ROSETTE}${p.label}</span>`;
+    $('standBox').innerHTML = `<p class="note">Tap a manager's name to see his lineup and how every point was added up. Tap a team badge to see that team's players.</p><div class="scroll"><table class="stack sttab"><thead><tr><th class="l">Place</th><th class="l">Manager</th><th class="l">Teams</th><th class="l">Top 3 players</th><th>Total</th><th>Behind</th></tr></thead><tbody>` +
+      rows.map((x, i) => `<tr>
+        <td class="l"><span class="place p${i + 1}">${i + 1}</span></td>
+        <td class="nm l"><div class="mgrcell">${mgrLogo(x.i, 54)}<a href="#lineup" data-teams="${esc(x.m.teams.join(','))}" data-mgr="${x.i}">${esc(x.m.name)}</a></div>${prizesWonBy(x.i).length ? '<div class="ribs">' + prizesWonBy(x.i).map(ribbon).join('') + '</div>' : ''}</td>
+        <td class="l"><div class="tbrow">${x.m.teams.map(t => `<a href="#teams" data-team="${esc(t)}" class="tbl" title="${esc(D.teams[t] || t)}" aria-label="${esc(D.teams[t] || t)}">${badge(t)}</a>`).join('')}</div></td>
+        <td class="l top3">${topThree(x.r).map(t => `<div>${badge(t.p.t)}<span class="t3n">${esc(t.p.n)}</span><span class="t3p">${t.pts.toLocaleString()}</span></div>`).join('')}</td>
+        <td class="pts">${x.r.total.toLocaleString()}</td>
+        <td>${i ? '−' + (lead - x.r.total).toLocaleString() : '–'}</td></tr>`).join('') + `</tbody></table></div>`;
   }
 
   // ---- top players ----
