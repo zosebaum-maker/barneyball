@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Barney Baseball League 2026</title>
 <meta name="claude:search" content="Scoring site for the Barney Baseball League, a fantasy baseball league where each manager drafts three MLB franchises and the best possible lineup is built from their players using 2026 season stats. Pick any three teams to see the best 17-hitter, 4-starter, 4-reliever lineup, open a step-by-step breakdown of how every player's points and the team total add up, browse each franchise's players, and read the scoring rules. Large, plain text styled like a ballpark scoreboard.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2729%27%20fill%3D%27%23f4ecd6%27%20stroke%3D%27%230f3b2e%27%20stroke-width%3D%274%27/%3E%3Cpath%20d%3D%27M14%2012c9%2012%209%2028%200%2040M50%2012c-9%2012-9%2028%200%2040%27%20fill%3D%27none%27%20stroke%3D%27%23d6203a%27%20stroke-width%3D%273%27/%3E%3Cpath%20d%3D%27M14%2012c9%2012%209%2028%200%2040M50%2012c-9%2012-9%2028%200%2040%27%20fill%3D%27none%27%20stroke%3D%27%23d6203a%27%20stroke-width%3D%278%27%20stroke-dasharray%3D%272%205%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Yellowtail&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -130,7 +131,7 @@ tr.math td{background:var(--soft);text-align:left;white-space:normal;padding:14p
 .calc .hd{color:var(--mute);font-size:15px;font-weight:700}
 .pos{margin:0 0 12px;font-size:17px;line-height:1.6}
 .calc+p{margin:10px 0 0;font-size:16px;color:var(--mute);max-width:65ch}
-@media(max-width:600px){
+@media(max-width:1200px){
 .cards{background:none}.cards thead{display:none}
 .cards tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line)}
 .cards tbody,.cards{display:block}
@@ -150,6 +151,11 @@ tr.math td{background:var(--soft);text-align:left;white-space:normal;padding:14p
 [hidden]{display:none!important}
 
 .stack td::before{font-family:Barlow,system-ui,sans-serif!important;font-weight:600}
+.c250{display:block;font:600 12px Barlow,sans-serif;color:#7a5532;white-space:nowrap}
+@media(max-width:1200px){.c250{display:inline;margin-left:6px}}
+.whyin{font-weight:400;font-size:15px;line-height:1.35;color:#4f5d56;margin-top:6px;max-width:36ch}
+td.cp{white-space:normal;min-width:110px}
+@media(max-width:1200px){.whyin{max-width:none}}
 .mlogo{flex:none;filter:drop-shadow(2px 2px 0 rgba(0,0,0,.3))}
 .mgrcell{display:flex;align-items:center;gap:10px}
 td.top3{white-space:normal;min-width:200px}
@@ -188,7 +194,12 @@ td.top3 .t3p{font-family:"Courier Prime",ui-monospace,monospace;font-weight:700;
 @media(max-width:600px){.sttab td.pts{font-size:28px}td.top3{min-width:0}}
 
 .bhm{display:none}
-@media(max-width:600px){
+@media(max-width:1000px){
+ .sttab thead{display:none}
+ main table.sttab{display:block;border:0;box-shadow:none;background:none}
+ .sttab tbody{display:block}
+ .sttab tbody tr{background:var(--card);border:2px solid #0a2a20;border-radius:4px;box-shadow:4px 4px 0 rgba(0,0,0,.35);margin-bottom:12px;max-width:640px}
+ .sttab tbody tr td{border:0;white-space:normal}
  .sttab tbody tr{display:grid!important;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"plc mgr pts" "plc mgr bh" "tms tms tms" "top top top";column-gap:12px;row-gap:6px;align-items:center;padding:14px!important}
  .sttab td{padding:0!important;display:block}
  .sttab td::before{display:none!important}
@@ -211,6 +222,50 @@ td.top3 .t3p{font-family:"Courier Prime",ui-monospace,monospace;font-weight:700;
 .fs{position:static!important;box-shadow:none;margin:4px auto 0;background:rgba(244,236,214,.95)}
 .fs button{min-width:46px;min-height:44px;font-size:18px}
 footer{padding-bottom:22px!important}
+
+html{background:#173f32}
+.tnick{display:none}
+@media(max-width:1200px){
+ .cards .tfull{display:none}.cards .tnick{display:inline}
+ .cards td.sv:not(.l){flex:0 0 auto;min-width:58px;display:flex;flex-direction:column;align-items:flex-start;font:700 18px "Courier Prime",ui-monospace,monospace;line-height:1.2}
+ .cards td.sv:not(.l)::before{display:block;content:attr(data-l);font:600 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;color:#4f5d56;margin:0 0 2px;white-space:nowrap}
+ .cards td.sv:not(.l) .c250{display:block;margin:2px 0 0;font-size:11px}
+ .cards td.l.sv{flex-basis:100%;font-size:16px}
+ .cards td.l.sv::before{font:600 15px Barlow,sans-serif;color:#4f5d56}
+ .cards .rank{display:inline-grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#e3d6b0;font:700 18px "Barlow Condensed",sans-serif}
+ .cards tbody tr{column-gap:14px}
+}
+@media(max-width:600px){.hrow .tfull{display:none}.hrow .tnick{display:inline}}
+
+/* ---- fine tuning ---- */
+.mb{display:inline-flex;align-items:center;gap:6px;border-width:1.5px;background:rgba(15,59,46,.06)}
+.mbi{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--field2);color:#fff;font:700 15px/1 Barlow,sans-serif}
+.mb[aria-expanded=true] .mbi{background:#fff;color:#7a5532}
+.heroteams{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:6px}
+.heroteams .tl{color:var(--chalk);font-size:19px}
+.heroteams .tb{width:40px;height:40px;font-size:12px;box-shadow:0 0 0 2px #173f32,0 0 0 3px rgba(244,236,214,.5)}
+.herohint{display:block;margin-top:8px}
+@media(max-width:1200px){
+ .cards td.mbc{flex-basis:auto!important;margin-left:auto}
+ .cards .mb{width:auto!important;min-height:44px;padding:6px 14px}
+}
+/* back to top */
+#toTop{position:fixed;right:14px;bottom:14px;z-index:70;min-width:52px;min-height:52px;border-radius:50%;border:2px solid #0a2a20;background:var(--gold);color:#14201b;font:700 15px/1.05 Barlow,sans-serif;box-shadow:3px 3px 0 rgba(0,0,0,.4);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+#toTop.on{opacity:1;pointer-events:auto}
+#toTop span{display:block;font-size:20px;line-height:.9}
+/* compact header on phones */
+@media(max-width:600px){
+ .top{padding-block:14px 8px!important;gap:6px!important}
+ .crest{width:84px!important;height:84px!important;border-width:4px!important;box-shadow:0 0 0 4px var(--red),0 0 0 6px #0a2a20!important}
+ .b1{font-size:54px!important}
+ .b2{font-size:18px!important}
+ .star{font-size:20px!important}
+ nav{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px!important;width:100%}
+ nav a{justify-content:center;padding:8px 4px!important;font-size:16px!important;min-height:44px}
+ .fs{transform:scale(.9);margin-top:0!important}
+ header::before{width:330px!important;height:330px!important;top:-108px!important}
+}
+@media(min-width:601px){.crest{width:136px!important;height:136px!important}.top{padding-block:20px 12px!important}}
 .prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 30px}
 @media(max-width:900px){.prizes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.prizes{grid-template-columns:minmax(0,1fr)}}
@@ -426,9 +481,11 @@ main section:nth-of-type(odd) h2:not(.add h2){}
 .bench h2{background:var(--gold)!important;color:#14201b!important;border-left-color:var(--red)!important}
 .add h2{font-size:clamp(26px,3.4vw,36px)}
 @media(max-width:600px){main h2:not(.add h2){padding-right:44px}
- main table.cards,main table.stack{border:0;box-shadow:none;background:none}
+ main table.stack{border:0;box-shadow:none;background:none}
  .stack tbody tr{background:var(--card);border:2px solid #0a2a20;border-radius:4px;box-shadow:4px 4px 0 rgba(0,0,0,.35);margin-bottom:12px;padding:12px 14px}
  .stack tbody tr td{border:0;white-space:normal}
+}
+@media(max-width:1200px){main table.cards{border:0;box-shadow:none;background:none}
  .cards tbody tr{background:var(--card);border:2px solid var(--ink);border-radius:4px;box-shadow:3px 3px 0 var(--rule)}
  .cards td.pts{font-size:28px}}
 </style>
@@ -482,6 +539,7 @@ footer{padding-bottom:84px!important}
 html.big .b2{flex-wrap:wrap;justify-content:center;row-gap:0}
 html.big .b2::before,html.big .b2::after{display:none}
 </style>
+<button type="button" id="toTop" aria-label="Back to top"><span aria-hidden="true">▲</span>Top</button>
 <footer>
   <div class="wrap">
     <p>Stats courtesy of MLB Advanced Media, L.P. 2026 regular season, final.</p>
@@ -513,6 +571,9 @@ html.big .b2::before,html.big .b2::after{display:none}
     if (h.el.length) return h.el.join(', ') + ', Flex' + pit;
     return (h.dh ? 'Flex (only played DH)' : 'Flex (no games in the field)') + pit;
   };
+
+  const SHORT = { AZ: 'D-backs', ATH: 'Athletics', ATL: 'Braves', BAL: 'Orioles', BOS: 'Red Sox', CHC: 'Cubs', CWS: 'White Sox', CIN: 'Reds', CLE: 'Guardians', COL: 'Rockies', DET: 'Tigers', HOU: 'Astros', KC: 'Royals', LAA: 'Angels', LAD: 'Dodgers', MIA: 'Marlins', MIL: 'Brewers', MIN: 'Twins', NYM: 'Mets', NYY: 'Yankees', PHI: 'Phillies', PIT: 'Pirates', SD: 'Padres', SF: 'Giants', SEA: 'Mariners', STL: 'Cardinals', TB: 'Rays', TEX: 'Rangers', TOR: 'Blue Jays', WSH: 'Nationals' };
+  const tname = t => `<span class="tfull">${esc(D.teams[t] || t)}</span><span class="tnick">${esc(SHORT[t] || D.teams[t] || t)}</span>`;
   const POSNAME = { C: 'Catcher', '1B': 'First base', '2B': 'Second base', SS: 'Shortstop', '3B': 'Third base', OF: 'Outfield', FLEX: 'Flex (any hitter)' };
   function posBlock(p, slot) {
     const h = p.h, eg = h.eg || {};
@@ -542,16 +603,16 @@ html.big .b2::before,html.big .b2::after{display:none}
     const lines = [[q.role === 'SP' ? 'Wins (as a starter)' : 'Wins (as a reliever)', q.W, q.role === 'SP' ? 50 : 30], ['Saves', q.SV, 20], ['Losses', q.L, -10], ['Errors', q.E, -5]];
     return (p.h ? `<p class="pos"><b>Two-way player:</b> he can fill ${q.role === 'SP' ? 'a starting pitcher' : 'a relief pitcher'} spot as a pitcher and a flex spot as a hitter, both in the same lineup.</p>` : '') + calcGrid(lines, r.total) + `<p>${q.role === 'SP' ? `Starter: ${q.GS} of his ${q.G} games were starts.` : `Reliever: ${q.GS} of his ${q.G} games were starts.`}</p>`;
   }
-  const mathBtn = id => `<button type="button" class="mb" data-id="${id}" aria-expanded="false">Show the math</button>`;
+  const mathBtn = id => `<button type="button" class="mb" data-id="${id}" aria-expanded="false"><span class="mbi" aria-hidden="true">+</span>Show the math</button>`;
   function toggleMath(btn) {
     const tr = btn.closest('tr'), open = btn.getAttribute('aria-expanded') === 'true';
-    if (open) { tr.nextElementSibling?.classList.contains('math') && tr.nextElementSibling.remove(); btn.setAttribute('aria-expanded', 'false'); btn.textContent = 'Show the math'; return; }
+    if (open) { tr.nextElementSibling?.classList.contains('math') && tr.nextElementSibling.remove(); btn.setAttribute('aria-expanded', 'false'); btn.innerHTML = '<span class="mbi" aria-hidden="true">+</span>Show the math'; return; }
     const p = byId.get(+btn.dataset.id), kind = btn.closest('table').dataset.kind;
     const row = document.createElement('tr'); row.className = 'math';
     const td = document.createElement('td'); td.colSpan = tr.cells.length;
     td.innerHTML = kind === 'p' ? pitcherMath(p) : hitterMath(p, tr.querySelector('.slot')?.textContent);
     row.appendChild(td); tr.after(row);
-    btn.setAttribute('aria-expanded', 'true'); btn.textContent = 'Hide the math';
+    btn.setAttribute('aria-expanded', 'true'); btn.innerHTML = '<span class="mbi" aria-hidden="true">−</span>Hide the math';
   }
 
   // ---- lineup view ----
@@ -582,11 +643,11 @@ html.big .b2::before,html.big .b2::after{display:none}
       r.hit.lineup.map(s => {
         if (!s.player) return `<tr><td class="slotc"><span class="slot">${s.slot}</span></td><td class="nm" colspan="10">No player available for this spot</td></tr>`;
         const p = s.player, h = p.h, pts = Engine.hitterPoints(h).total;
-        return `<tr><td class="slotc"><span class="slot">${s.slot}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${esc(D.teams[p.t])}${h.AB < 250 ? ' · under 250 at-bats' : ''}</span></td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
+        return `<tr><td class="slotc"><span class="slot">${s.slot}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}${h.AB < 250 ? ' · under 250 at-bats' : ''}</span></td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
       }).join('') + `</tbody>`;
     const prow = (x, role) => {
       const p = x.player, q = p.p;
-      return `<tr><td class="slotc"><span class="slot p">${role}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${esc(D.teams[p.t])}</span></td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(x.pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
+      return `<tr><td class="slotc"><span class="slot p">${role}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(x.pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
     };
     const empty = (k, role) => Array.from({ length: k }, () => `<tr><td class="slotc"><span class="slot p">${role}</span></td><td class="nm" colspan="7">No pitcher available for this spot</td></tr>`).join('');
     const P = $('pitTable'); P.dataset.kind = 'p';
@@ -601,13 +662,13 @@ html.big .b2::before,html.big .b2::after{display:none}
     const starters = r.hit.lineup.filter(s => s.player).map(s => ({ slot: s.slot, p: s.player, pts: Engine.hitterPoints(s.player.h).total }));
     const hs = pool.filter(p => p.h && !used.has(p.id)).map(p => ({ p, pts: Engine.hitterPoints(p.h).total })).sort((a, b) => b.pts - a.pts).slice(0, 10);
     const BH = $('benchHit'); BH.dataset.kind = 'h';
-    BH.innerHTML = hs.length ? `<thead><tr><th class="l">Player</th><th class="l">Can play</th><th>At-bats</th><th>Home runs</th><th>Points</th><th class="l">Why he's out</th><th></th></tr></thead><tbody>` +
+    BH.innerHTML = hs.length ? `<thead><tr><th class="l">Player</th><th class="l">Can play</th><th>At-bats</th><th>Avg</th><th>Home runs</th><th>Runs</th><th>RBI</th><th>Walks</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
       hs.map(({ p, pts }) => {
         const h = p.h;
         const rivals = starters.filter(s => Engine.eligible(h, s.slot)).sort((a, b) => a.pts - b.pts);
         const low = rivals[0];
         const why = low ? `Needed to beat ${esc(low.p.n)} (${low.slot}, ${low.pts.toLocaleString()} points), the lowest scorer at a spot he can play.` : 'No open spot he can play.';
-        return `<tr><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${esc(D.teams[p.t])}</span></td><td class="l sv">${esc(canPlay(p))}</td><td class="sv">${h.AB}</td><td class="sv">${h.HR}</td><td class="pts">${n(pts)}</td><td class="why">${why}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
+        return `<tr><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}${h.AB < 250 ? ' · under 250 at-bats' : ''}</span><div class="whyin">${why}</div></td><td class="l sv cp">${esc(canPlay(p))}</td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
       }).join('') + `</tbody>` : `<tbody><tr><td>Every hitter on these teams made the lineup.</td></tr></tbody>`;
     const ps = [];
     for (const [role, list] of [['SP', r.sp], ['RP', r.rp]]) {
@@ -616,8 +677,8 @@ html.big .b2::before,html.big .b2::after{display:none}
         .sort((a, b) => b.pts - a.pts).slice(0, 4).forEach(x => ps.push({ ...x, role, cut }));
     }
     const BP = $('benchPit'); BP.dataset.kind = 'p';
-    BP.innerHTML = `<thead><tr><th class="l">Pitcher</th><th class="l">Type</th><th>Wins</th><th>Losses</th><th>Saves</th><th>Points</th><th class="l">Why he's out</th><th></th></tr></thead><tbody>` +
-      ps.map(({ p, pts, role, cut }) => { const q = p.p; return `<tr><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${esc(D.teams[p.t])}</span></td><td class="l sv">${role === 'SP' ? 'Starter' : 'Reliever'}</td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="pts">${n(pts)}</td><td class="why">${cut ? `Needed to beat ${esc(cut.player.n)} (${cut.pts.toLocaleString()} points), the 4th-best ${role === 'SP' ? 'starter' : 'reliever'}.` : ''}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+    BP.innerHTML = `<thead><tr><th class="l">Pitcher</th><th class="l">Type</th><th>Wins</th><th>Losses</th><th>Saves</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
+      ps.map(({ p, pts, role, cut }) => { const q = p.p; return `<tr><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}</span>${cut ? `<div class="whyin">Needed to beat ${esc(cut.player.n)} (${cut.pts.toLocaleString()} points), the 4th-best ${role === 'SP' ? 'starter' : 'reliever'}.</div>` : ''}</td><td class="l sv">${role === 'SP' ? 'Starter' : 'Reliever'}</td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
   }
 
   const pick = () => ['t1', 't2', 't3'].map(id => $(id).value);
@@ -636,9 +697,8 @@ html.big .b2::before,html.big .b2::after{display:none}
       let el = $('pzLine'); if (!el) { el = document.createElement('p'); el.id = 'pzLine'; el.className = 'pzline'; $('heroSub').after(el); }
       el.hidden = !won.length;
       el.innerHTML = won.length ? `Bonus prizes won: <b>${won.map(p => `${p.label} (${p.fmt(p.top)})`).join(', ')}</b>` : ''; }
-    $('heroSub').textContent = uniq.length < 3
-      ? 'The same team is picked twice. Its players only count once.'
-      : (m ? `${m.name}'s teams: ${teams.map(t => D.teams[t]).join(', ')}. ` : '') + 'This is the best lineup that can be made from these three teams.';
+    if (uniq.length < 3) $('heroSub').textContent = 'The same team is picked twice. Its players only count once.';
+    else $('heroSub').innerHTML = `<span class="heroteams">${teams.map(t => `<a href="#teams" data-team="${esc(t)}" class="tl">${badge(t)}<u>${esc(SHORT[t] || D.teams[t])}</u></a>`).join('')}</span>` + (m ? '' : '<span class="herohint">The best lineup these three teams can make.</span>');
   }
   function setPick(teams) { ['t1', 't2', 't3'].forEach((id, i) => $(id).value = teams[i]); recompute(); }
   function setManager(i) { $('mgrSel').value = i; recompute(); }
@@ -766,11 +826,11 @@ html.big .b2::before,html.big .b2::after{display:none}
     if (topKind === 'h') {
       const list = D.players.filter(p => p.h && (!pos || p.h.el.includes(pos))).map(p => ({ p, pts: Engine.hitterPoints(p.h).total })).sort((a, b) => b.pts - a.pts).slice(0, 50);
       T.innerHTML = `<thead><tr><th class="l">Rank</th><th class="l">Player</th><th class="l">Can play</th>${ownTh}<th>At-bats</th><th>Avg</th><th>Home runs</th><th>RBI</th><th>Points</th><th></th></tr></thead><tbody>` +
-        list.map(({ p, pts }, i) => { const h = p.h; return `<tr><td class="slotc"><span class="rank">${i + 1}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${esc(D.teams[p.t])}</span></td><td class="l sv">${esc(canPlay(p))}</td>${ownTd(p)}<td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}</td><td class="sv">${h.HR}</td><td class="sv">${h.RBI}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+        list.map(({ p, pts }, i) => { const h = p.h; return `<tr><td class="slotc"><span class="rank">${i + 1}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td><td class="l sv cp">${esc(canPlay(p))}</td>${ownTd(p)}<td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.RBI}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
     } else {
       const list = D.players.filter(p => p.p && p.p.role === topKind).map(p => ({ p, pts: Engine.pitcherPoints(p.p).total })).sort((a, b) => b.pts - a.pts || b.p.p.IP - a.p.p.IP).slice(0, 30);
       T.innerHTML = `<thead><tr><th class="l">Rank</th><th class="l">Pitcher</th>${ownTh}<th>Wins</th><th>Losses</th><th>Saves</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
-        list.map(({ p, pts }, i) => { const q = p.p; return `<tr><td class="slotc"><span class="rank">${i + 1}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${esc(D.teams[p.t])}</span></td>${ownTd(p)}<td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+        list.map(({ p, pts }, i) => { const q = p.p; return `<tr><td class="slotc"><span class="rank">${i + 1}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td>${ownTd(p)}<td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
     }
   }
 
@@ -782,7 +842,7 @@ html.big .b2::before,html.big .b2::after{display:none}
     const hs = mine.filter(p => p.h).map(p => ({ p, pts: Engine.hitterPoints(p.h).total })).sort((a, b) => b.pts - a.pts);
     const PH = $('poolHit'); PH.dataset.kind = 'h';
     PH.innerHTML = `<thead><tr><th class="l">Player</th><th class="l">Can play</th><th>At-bats</th><th>Avg</th><th>Home runs</th><th>Runs</th><th>RBI</th><th>Walks</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
-      hs.map(({ p, pts }) => { const h = p.h; return `<tr><td class="nm l">${esc(p.n)}</td><td class="l sv">${esc(canPlay(p))}</td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+      hs.map(({ p, pts }) => { const h = p.h; return `<tr><td class="nm l">${esc(p.n)}</td><td class="l sv cp">${esc(canPlay(p))}</td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
     const ps = mine.filter(p => p.p).map(p => ({ p, pts: Engine.pitcherPoints(p.p).total })).sort((a, b) => b.pts - a.pts);
     const PP = $('poolPit'); PP.dataset.kind = 'p';
     PP.innerHTML = `<thead><tr><th class="l">Pitcher</th><th class="l">Type</th><th>Games</th><th>Starts</th><th>Wins</th><th>Losses</th><th>Saves</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
@@ -815,7 +875,7 @@ html.big .b2::before,html.big .b2::after{display:none}
       `<div class="hrow tot"><div class="sp lbl">Total</div>${cell(ra.total, ra.total > rb.total)}${cell(rb.total, rb.total > ra.total)}</div>`;
     // position by position
     const group = (r, slot) => r.hit.lineup.filter(s => s.slot === slot && s.player).map(s => ({ p: s.player, pts: Engine.hitterPoints(s.player.h).total })).sort((a, b) => b.pts - a.pts);
-    const who = x => x ? `<div class="who">${esc(x.p.n)}<span class="tag">${badge(x.p.t)}${esc(D.teams[x.p.t])}</span></div><span class="pv">${n(x.pts)}</span>` : `<span class="none">No player</span>`;
+    const who = x => x ? `<div class="who">${esc(x.p.n)}<span class="tag">${badge(x.p.t)}${tname(x.p.t)}</span></div><span class="pv">${n(x.pts)}</span>` : `<span class="none">No player</span>`;
     const row = (lab, a, b) => { const av = a ? a.pts : -1e9, bv = b ? b.pts : -1e9; return `<div class="hrow"><div class="sp"><span class="slot${/SP|RP/.test(lab) ? ' p' : ''}">${lab}</span></div><div class="${av > bv ? 'win' : ''}">${who(a)}</div><div class="${bv > av ? 'win' : ''}">${who(b)}</div></div>`; };
     let html = head;
     for (const slot of ['C', '1B', '2B', 'SS', '3B', 'OF', 'FLEX']) {
@@ -908,6 +968,14 @@ html.big .b2::before,html.big .b2::after{display:none}
   document.getElementById('fsUp').addEventListener('click', () => { if (i < STEPS.length - 1) { i++; apply(); } });
   document.getElementById('fsDown').addEventListener('click', () => { if (i > 0) { i--; apply(); } });
   apply();
+}
+
+// ---- back to top ----
+{
+  const b = document.getElementById('toTop');
+  const upd = () => b.classList.toggle('on', scrollY > 900);
+  addEventListener('scroll', upd, { passive: true }); upd();
+  b.addEventListener('click', () => scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }));
 }
 </script>
 </body>
