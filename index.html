@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Scoring site for the Barney Baseball League, a fantasy baseball league where each manager drafts three MLB franchises and the best possible lineup is built from their players using 2026 season stats. Pick any three teams to see the best 17-hitter, 4-starter, 4-reliever lineup, open a step-by-step breakdown of how every player's points and the team total add up, browse each franchise's players, and read the scoring rules. Large, plain text styled like a ballpark scoreboard.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2732%27%20r%3D%2729%27%20fill%3D%27%23f4ecd6%27%20stroke%3D%27%230f3b2e%27%20stroke-width%3D%274%27/%3E%3Cpath%20d%3D%27M14%2012c9%2012%209%2028%200%2040M50%2012c-9%2012-9%2028%200%2040%27%20fill%3D%27none%27%20stroke%3D%27%23d6203a%27%20stroke-width%3D%273%27/%3E%3Cpath%20d%3D%27M14%2012c9%2012%209%2028%200%2040M50%2012c-9%2012-9%2028%200%2040%27%20fill%3D%27none%27%20stroke%3D%27%23d6203a%27%20stroke-width%3D%278%27%20stroke-dasharray%3D%272%205%27/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Yellowtail&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&family=Yellowtail&family=Courier+Prime:wght@400;700&family=Graduate&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--bg:light-dark(#f7f6f1,#0d1512);--card:light-dark(#fff,#15211c);--ink:light-dark(#14201b,#e9efe9);--mute:light-dark(#4f5d56,#a9b9b0);--line:light-dark(#dfe3dc,#26352e);--soft:light-dark(#eef3ee,#1b2a23);--field:#0f3b2e;--field2:#16523f;--chalk:#f4f1e6;--red:#d6203a;--gold:#f2c14e}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:light}
@@ -266,6 +266,13 @@ html{background:#173f32}
  header::before{width:330px!important;height:330px!important;top:-108px!important}
 }
 @media(min-width:601px){.crest{width:136px!important;height:136px!important}.top{padding-block:20px 12px!important}}
+
+.tb{background:none!important;box-shadow:none!important;border-radius:50%;overflow:visible}
+.tb svg{display:block}
+/* small badges: drop the stitching so the letters stay readable */
+td.top3 .tb .st,.cards .tag .tb .st,.hrow .tag .tb .st{display:none}
+td.top3 .tb text.l3,.cards .tag .tb text.l3,.hrow .tag .tb text.l3{font-size:33px}
+td.top3 .tb text.l2,.cards .tag .tb text.l2,.hrow .tag .tb text.l2{font-size:42px}
 .prizes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:6px 0 30px}
 @media(max-width:900px){.prizes{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.prizes{grid-template-columns:minmax(0,1fr)}}
@@ -557,7 +564,11 @@ html.big .b2::before,html.big .b2::after{display:none}
   const n = x => x < 0 ? `<span class="neg">${x.toLocaleString()}</span>` : x.toLocaleString();
   let D, DRAFT, codes = [], cur = null, byId = new Map();
   const TC = {ATH:['#003831','#EFB21E'],ATL:['#13274F','#fff'],AZ:['#A71930','#E3D4AD'],BAL:['#DF4601','#000'],BOS:['#BD3039','#fff'],CHC:['#0E3386','#fff'],CWS:['#27251F','#C4CED4'],CIN:['#C6011F','#fff'],CLE:['#00385D','#fff'],COL:['#33006F','#C4CED4'],DET:['#0C2340','#fff'],HOU:['#002D62','#fff'],KC:['#004687','#fff'],LAA:['#BA0021','#fff'],LAD:['#005A9C','#fff'],MIA:['#00A3E0','#000'],MIL:['#12284B','#FFC52F'],MIN:['#002B5C','#fff'],NYM:['#002D72','#fff'],NYY:['#0C2340','#fff'],PHI:['#E81828','#fff'],PIT:['#27251F','#FDB827'],SD:['#2F241D','#FFC425'],SF:['#FD5A1E','#27251F'],SEA:['#0C2C56','#fff'],STL:['#C41E3A','#fff'],TB:['#092C5C','#8FBCE6'],TEX:['#003278','#fff'],TOR:['#134A8E','#fff'],WSH:['#AB0003','#fff']};
-  const badge = t => { const c = TC[t] || ['#555', '#fff']; return `<span class="tb" style="background:${c[0]};color:${c[1]}" aria-hidden="true">${esc(t)}</span>`; };
+  // team badge: stitched felt patch in the team's colors (original design, colors + abbreviation only)
+  const badge = t => {
+    const [bg, fg] = TC[t] || ['#555', '#fff'], a = esc(t), fs = t.length > 2 ? 28 : 36;
+    return `<span class="tb" aria-hidden="true"><svg viewBox="0 0 100 100" width="100%" height="100%"><circle cx="50" cy="50" r="48" fill="#f4ecd6" stroke="#0a2a20" stroke-width="2"/><circle cx="50" cy="50" r="42" fill="${bg}"/><circle class="st" cx="50" cy="50" r="37" fill="none" stroke="${fg}" stroke-width="2" stroke-dasharray="3.2 2.6" opacity=".9"/><text class="${t.length > 2 ? 'l3' : 'l2'}" x="50" y="${t.length > 2 ? 60 : 63}" text-anchor="middle" font-family="Graduate,'Barlow Condensed',sans-serif" font-size="${fs}" fill="${fg}">${a}</text></svg></span>`;
+  };
 
 
   // ---- the math, written out ----
