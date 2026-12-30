@@ -23,7 +23,7 @@ button,select{font:inherit;font-size:18px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l]),.cards td.sv:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
-<body>
+<body class="loading">
 
 <style>
 header{position:relative;overflow:hidden;color:var(--chalk);border-bottom:6px solid var(--red);background:radial-gradient(ellipse 80% 120% at 50% 35%,transparent 45%,rgba(0,0,0,.38) 100%),url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27160%27%20height%3D%27160%27%3E%3Cfilter%20id%3D%27n%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%271.4%27%20numOctaves%3D%272%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.85%20%200%200%200%200%201%20%200%200%200%200%200.85%20%200%200%200%200.55%200%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27%20opacity%3D%27.2%27/%3E%3C/svg%3E"),repeating-linear-gradient(45deg,rgba(255,255,255,.055) 0 64px,transparent 64px 128px) 50% 0,repeating-linear-gradient(-45deg,rgba(255,255,255,.055) 0 64px,transparent 64px 128px) 50% 0,#103d30}
@@ -116,6 +116,8 @@ nav a[aria-current=page]{background:var(--chalk);color:var(--field)}
 <style>
 main{padding:28px 0 60px}
 .view{display:none}.view.on{display:block}
+.loadmsg{display:none}body.loading .loadmsg{display:block;text-align:center;font:600 20px Barlow,sans-serif;color:#f1e6c8;margin:40px 0}
+body.loading #hero,body.loading #seasonSw{display:none!important}body.loading #navLineup{visibility:hidden}
 h2{font-size:clamp(30px,3.6vw,40px);margin:8px 0 12px}
 h3{font-size:26px;margin:28px 0 10px}
 .note{color:var(--mute);font-size:17px;margin:4px 0 14px;max-width:70ch}
@@ -161,6 +163,7 @@ tr.math td{background:var(--soft);text-align:left;white-space:normal;padding:14p
 }
 </style>
 <main class="wrap">
+<p class="loadmsg" aria-live="polite">Loading the scores…</p>
 
 <style>
 [hidden]{display:none!important}
@@ -1074,6 +1077,7 @@ html.big .b2::before,html.big .b2::after{display:none}
     $('topPos').addEventListener('change', renderTop);
     if (mgrMode()) computePrizes();
     recompute(); renderStandings(); renderPool(); renderTop(); renderH2H(); route();
+    document.body.classList.remove('loading');
     $('freshBtn').addEventListener('click', () => goLive(true));
     goLive(false);
     document.addEventListener('click', e => {
@@ -1083,7 +1087,7 @@ html.big .b2::before,html.big .b2::after{display:none}
     });
     addEventListener('hashchange', route);
   }
-  start().catch(err => { document.querySelector('main').insertAdjacentHTML('afterbegin', `<p class="note">Couldn't load the stats: ${esc(err.message)}</p>`); });
+  start().catch(err => { document.body.classList.remove('loading'); document.querySelector('main').insertAdjacentHTML('afterbegin', `<p class="note">Couldn't load the stats: ${esc(err.message)}</p>`); });
 }
 
 // ---- text size (remembered on this device) ----
