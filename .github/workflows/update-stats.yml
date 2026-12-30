@@ -1,0 +1,52 @@
+# Nightly stats update for the Barney Baseball League.
+#
+# OFF until you turn it on: it only runs when the repository variable LIVE_SEASON
+# is set (Settings > Secrets and variables > Actions > Variables > New repository
+# variable, name LIVE_SEASON, value 2027). Delete the variable to turn it off again.
+#
+# It can also be run by hand from the Actions tab ("Run workflow").
+
+name: Update stats
+
+on:
+  schedule:
+    - cron: "15 9 * * *"   # every day at 9:15 UTC (5:15 AM Eastern), after the last West Coast games
+  workflow_dispatch:
+    inputs:
+      season:
+        description: "Season to update (leave blank to use LIVE_SEASON)"
+        required: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-stats
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: ${{ vars.LIVE_SEASON != '' || github.event.inputs.season != '' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pull stats from MLB
+        run: python scripts/update_stats.py --season "${{ github.event.inputs.season || vars.LIVE_SEASON }}"
+
+      - name: Save the new numbers
+        run: |
+          git config user.name "barney-stats-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data seasons.json
+          if git diff --cached --quiet; then
+            echo "No changes tonight."
+          else
+            git commit -m "Stats update $(date -u +%Y-%m-%d)"
+            git push
+          fi
