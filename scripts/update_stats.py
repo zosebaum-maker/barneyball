@@ -27,6 +27,8 @@ import urllib.request
 API = "https://statsapi.mlb.com/api/v1"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OF = {"LF": "OF", "CF": "OF", "RF": "OF"}
+# (MLB award code without the AL/NL prefix, short tag the site shows), biggest first
+AWARDS = [("MVP", "MVP"), ("CY", "CY"), ("ROY", "ROY"), ("REL", "REL"), ("AS", "AS")]
 
 
 def get(path, tries=4):
@@ -94,6 +96,16 @@ def build(season):
                         best = key
         return best[1] if best else None
 
+    # Awards and All-Star selections (shown as small badges; they don't change any points).
+    awards = collections.defaultdict(list)
+    for code, tag in AWARDS:
+        for lg in ("AL", "NL"):
+            r = get(f"/awards/{lg}{code}/recipients?season={season}")
+            for w in r.get("awards", []):
+                pid = (w.get("player") or {}).get("id")
+                if pid and tag not in awards[pid]:
+                    awards[pid].append(tag)
+
     players = []
     for pid in idl:
         if pid not in people:
@@ -135,6 +147,8 @@ def build(season):
             p["p"] = {"G": st["gamesPitched"], "GS": st["gamesStarted"], "W": st["wins"], "L": st["losses"],
                       "SV": st["saves"], "IP": st["inningsPitched"], "E": eP,
                       "role": "SP" if st["gamesStarted"] * 2 > st["gamesPitched"] else "RP"}
+        if awards.get(pid):
+            p["aw"] = awards[pid]
         if "h" in p or "p" in p:
             players.append(p)
 

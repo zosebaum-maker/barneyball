@@ -127,6 +127,9 @@ td.nm{white-space:normal;font-weight:700}
 td.pts{font-weight:700;font-family:"Barlow Condensed";font-size:22px}
 .slot{display:inline-block;min-width:50px;text-align:center;font-weight:700;font-size:15px;padding:3px 8px;border-radius:5px;background:var(--field);color:var(--chalk)}
 .slot.p{background:var(--red)}
+.aw{display:inline-block;vertical-align:2px;margin-left:2px;font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:13px;line-height:1;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;padding:3px 7px 3px 6px;border-radius:999px;background:#e9c25a;color:#3a2a00;border:1px solid #9a7414}
+.aw.big{background:#a8192e;color:#fff6dc;border-color:#6d0f1d}
+.aw span{font-size:11px}
 .tag{font-size:15px;color:var(--mute);font-weight:500;display:block}
 .neg{color:var(--red)}
 a[data-teams]{color:var(--field2);font-size:21px;font-weight:700;display:inline-flex;align-items:center;min-height:44px}
@@ -148,7 +151,7 @@ tr.math td{background:var(--soft);text-align:left;white-space:normal;padding:14p
 .cards tbody tr{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:10px;border:1px solid var(--line)}
 .cards tbody,.cards{display:block}
 .cards td{display:block;border:0;padding:0;text-align:left;white-space:normal}
-.cards td.slotc{order:0}.cards td.nm{order:1;flex:0 0 calc(100% - 160px)}.cards td.nm:first-child{flex-basis:calc(100% - 100px)}.cards td.pts{order:2;font-size:30px;margin-left:auto}
+.cards td.slotc{order:0}.cards td.nm{order:1;flex:1 1 calc(100% - 200px);min-width:0}.cards td.nm:first-child{flex-basis:calc(100% - 140px)}.cards td.pts{order:2;font-size:30px;margin-left:auto;flex:none}
 .cards td.sv{order:3;font-size:16px}.cards td.sv::before{content:attr(data-l) ' ';color:var(--mute)}
 .cards td.why{order:4;flex-basis:100%;font-size:15px;min-width:0}
 .cards td.mbc{order:5;flex-basis:100%}.cards .mb{width:100%;min-height:48px}
@@ -666,11 +669,11 @@ html.big .b2::before,html.big .b2::after{display:none}
       r.hit.lineup.map(s => {
         if (!s.player) return `<tr><td class="slotc"><span class="slot">${s.slot}</span></td><td class="nm" colspan="10">No player available for this spot</td></tr>`;
         const p = s.player, h = p.h, pts = Engine.hitterPoints(h).total;
-        return `<tr><td class="slotc"><span class="slot">${s.slot}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}${h.AB < 250 ? ' · under 250 at-bats' : ''}</span></td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
+        return `<tr><td class="slotc"><span class="slot">${s.slot}</span></td><td class="nm l">${esc(p.n)}${awards(p)}<span class="tag">${badge(p.t)}${tname(p.t)}${h.AB < 250 ? ' · under 250 at-bats' : ''}</span></td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
       }).join('') + `</tbody>`;
     const prow = (x, role) => {
       const p = x.player, q = p.p;
-      return `<tr><td class="slotc"><span class="slot p">${role}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(x.pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
+      return `<tr><td class="slotc"><span class="slot p">${role}</span></td><td class="nm l">${esc(p.n)}${awards(p)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(x.pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
     };
     const empty = (k, role) => Array.from({ length: k }, () => `<tr><td class="slotc"><span class="slot p">${role}</span></td><td class="nm" colspan="7">No pitcher available for this spot</td></tr>`).join('');
     const P = $('pitTable'); P.dataset.kind = 'p';
@@ -691,7 +694,7 @@ html.big .b2::before,html.big .b2::after{display:none}
         const rivals = starters.filter(s => Engine.eligible(h, s.slot)).sort((a, b) => a.pts - b.pts);
         const low = rivals[0];
         const why = low ? `Needed to beat ${esc(low.p.n)} (${low.slot}, ${low.pts.toLocaleString()} points), the lowest scorer at a spot he can play.` : 'No open spot he can play.';
-        return `<tr><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}${h.AB < 250 ? ' · under 250 at-bats' : ''}</span><div class="whyin">${why}</div></td><td class="l sv cp">${esc(canPlay(p))}</td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
+        return `<tr><td class="nm l">${esc(p.n)}${awards(p)}<span class="tag">${badge(p.t)}${tname(p.t)}${h.AB < 250 ? ' · under 250 at-bats' : ''}</span><div class="whyin">${why}</div></td><td class="l sv cp">${esc(canPlay(p))}</td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`;
       }).join('') + `</tbody>` : `<tbody><tr><td>Every hitter on these teams made the lineup.</td></tr></tbody>`;
     const ps = [];
     for (const [role, list] of [['SP', r.sp], ['RP', r.rp]]) {
@@ -701,12 +704,20 @@ html.big .b2::before,html.big .b2::after{display:none}
     }
     const BP = $('benchPit'); BP.dataset.kind = 'p';
     BP.innerHTML = `<thead><tr><th class="l">Pitcher</th><th class="l">Type</th><th>Wins</th><th>Losses</th><th>Saves</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
-      ps.map(({ p, pts, role, cut }) => { const q = p.p; return `<tr><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}</span>${cut ? `<div class="whyin">Needed to beat ${esc(cut.player.n)} (${cut.pts.toLocaleString()} points), the 4th-best ${role === 'SP' ? 'starter' : 'reliever'}.</div>` : ''}</td><td class="l sv">${role === 'SP' ? 'Starter' : 'Reliever'}</td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+      ps.map(({ p, pts, role, cut }) => { const q = p.p; return `<tr><td class="nm l">${esc(p.n)}${awards(p)}<span class="tag">${badge(p.t)}${tname(p.t)}</span>${cut ? `<div class="whyin">Needed to beat ${esc(cut.player.n)} (${cut.pts.toLocaleString()} points), the 4th-best ${role === 'SP' ? 'starter' : 'reliever'}.</div>` : ''}</td><td class="l sv">${role === 'SP' ? 'Starter' : 'Reliever'}</td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
   }
 
   const pick = () => ['t1', 't2', 't3'].map(id => $(id).value);
 
   const mgrMode = () => DRAFT && DRAFT.managers.length > 0;
+  // award badges (MVP, Cy Young, Rookie of the Year, Reliever of the Year, All-Star): decoration only, no points
+  const AWARD = { MVP: ['MVP', 'Most Valuable Player'], CY: ['Cy Young', 'Cy Young Award'], ROY: ['Rookie of Year', 'Rookie of the Year'], REL: ['Reliever of Year', 'Reliever of the Year'], AS: ['All-Star', 'All-Star'] };
+  // one badge per player, the biggest honor (award winners were All-Stars too; the hover text lists everything)
+  const awards = p => {
+    const ks = (p.aw || []).filter(k => AWARD[k]); if (!ks.length) return '';
+    const k = ks[0], all = ks.map(x => `${YEAR} ${AWARD[x][1]}`).join(', ');
+    return ` <span class="aw${k === 'AS' ? '' : ' big'}" title="${all}"><span aria-hidden="true">★</span> ${AWARD[k][0]}</span>`;
+  };
 
   // ---- seasons: data/<year>/players.json + draft.json, listed in seasons.json ----
   let YEAR = 2026, SEASONS = null, FROM_ROOT = false;
@@ -945,11 +956,11 @@ html.big .b2::before,html.big .b2::after{display:none}
     if (topKind === 'h') {
       const list = D.players.filter(p => p.h && (!pos || p.h.el.includes(pos))).map(p => ({ p, pts: Engine.hitterPoints(p.h).total })).sort((a, b) => b.pts - a.pts).slice(0, 50);
       T.innerHTML = `<thead><tr><th class="l">Rank</th><th class="l">Player</th><th class="l">Can play</th>${ownTh}<th>At-bats</th><th>Avg</th><th>Home runs</th><th>RBI</th><th>Points</th><th></th></tr></thead><tbody>` +
-        list.map(({ p, pts }, i) => { const h = p.h; return `<tr><td class="slotc"><span class="rank">${i + 1}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td><td class="l sv cp">${esc(canPlay(p))}</td>${ownTd(p)}<td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.RBI}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+        list.map(({ p, pts }, i) => { const h = p.h; return `<tr><td class="slotc"><span class="rank">${i + 1}</span></td><td class="nm l">${esc(p.n)}${awards(p)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td><td class="l sv cp">${esc(canPlay(p))}</td>${ownTd(p)}<td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.RBI}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
     } else {
       const list = D.players.filter(p => p.p && p.p.role === topKind).map(p => ({ p, pts: Engine.pitcherPoints(p.p).total })).sort((a, b) => b.pts - a.pts || b.p.p.IP - a.p.p.IP).slice(0, 30);
       T.innerHTML = `<thead><tr><th class="l">Rank</th><th class="l">Pitcher</th>${ownTh}<th>Wins</th><th>Losses</th><th>Saves</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
-        list.map(({ p, pts }, i) => { const q = p.p; return `<tr><td class="slotc"><span class="rank">${i + 1}</span></td><td class="nm l">${esc(p.n)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td>${ownTd(p)}<td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+        list.map(({ p, pts }, i) => { const q = p.p; return `<tr><td class="slotc"><span class="rank">${i + 1}</span></td><td class="nm l">${esc(p.n)}${awards(p)}<span class="tag">${badge(p.t)}${tname(p.t)}</span></td>${ownTd(p)}<td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
     }
   }
 
@@ -961,11 +972,11 @@ html.big .b2::before,html.big .b2::after{display:none}
     const hs = mine.filter(p => p.h).map(p => ({ p, pts: Engine.hitterPoints(p.h).total })).sort((a, b) => b.pts - a.pts);
     const PH = $('poolHit'); PH.dataset.kind = 'h';
     PH.innerHTML = `<thead><tr><th class="l">Player</th><th class="l">Can play</th><th>At-bats</th><th>Avg</th><th>Home runs</th><th>Runs</th><th>RBI</th><th>Walks</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
-      hs.map(({ p, pts }) => { const h = p.h; return `<tr><td class="nm l">${esc(p.n)}</td><td class="l sv cp">${esc(canPlay(p))}</td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+      hs.map(({ p, pts }) => { const h = p.h; return `<tr><td class="nm l">${esc(p.n)}${awards(p)}</td><td class="l sv cp">${esc(canPlay(p))}</td><td class="sv">${h.AB}</td><td class="sv">${h.AB ? fmtAvg(h.H / h.AB) : '–'}${h.AB < 250 ? '<small class="c250">counts as .250</small>' : ''}</td><td class="sv">${h.HR}</td><td class="sv">${h.R}</td><td class="sv">${h.RBI}</td><td class="sv">${h.BB}</td><td class="sv">${h.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
     const ps = mine.filter(p => p.p).map(p => ({ p, pts: Engine.pitcherPoints(p.p).total })).sort((a, b) => b.pts - a.pts);
     const PP = $('poolPit'); PP.dataset.kind = 'p';
     PP.innerHTML = `<thead><tr><th class="l">Pitcher</th><th class="l">Type</th><th>Games</th><th>Starts</th><th>Wins</th><th>Losses</th><th>Saves</th><th>Errors</th><th>Points</th><th></th></tr></thead><tbody>` +
-      ps.map(({ p, pts }) => { const q = p.p; return `<tr><td class="nm l">${esc(p.n)}</td><td class="l sv">${q.role === 'SP' ? 'Starter' : 'Reliever'}</td><td class="sv">${q.G}</td><td class="sv">${q.GS}</td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
+      ps.map(({ p, pts }) => { const q = p.p; return `<tr><td class="nm l">${esc(p.n)}${awards(p)}</td><td class="l sv">${q.role === 'SP' ? 'Starter' : 'Reliever'}</td><td class="sv">${q.G}</td><td class="sv">${q.GS}</td><td class="sv">${q.W}</td><td class="sv">${q.L}</td><td class="sv">${q.SV}</td><td class="sv">${q.E}</td><td class="pts">${n(pts)}</td><td class="mbc">${mathBtn(p.id)}</td></tr>`; }).join('') + `</tbody>`;
   }
 
   // ---- pages ----
@@ -994,7 +1005,7 @@ html.big .b2::before,html.big .b2::after{display:none}
       `<div class="hrow tot"><div class="sp lbl">Total</div>${cell(ra.total, ra.total > rb.total)}${cell(rb.total, rb.total > ra.total)}</div>`;
     // position by position
     const group = (r, slot) => r.hit.lineup.filter(s => s.slot === slot && s.player).map(s => ({ p: s.player, pts: Engine.hitterPoints(s.player.h).total })).sort((a, b) => b.pts - a.pts);
-    const who = x => x ? `<div class="who">${esc(x.p.n)}<span class="tag">${badge(x.p.t)}${tname(x.p.t)}</span></div><span class="pv">${n(x.pts)}</span>` : `<span class="none">No player</span>`;
+    const who = x => x ? `<div class="who">${esc(x.p.n)}${awards(x.p)}<span class="tag">${badge(x.p.t)}${tname(x.p.t)}</span></div><span class="pv">${n(x.pts)}</span>` : `<span class="none">No player</span>`;
     const row = (lab, a, b) => { const av = a ? a.pts : -1e9, bv = b ? b.pts : -1e9; return `<div class="hrow"><div class="sp"><span class="slot${/SP|RP/.test(lab) ? ' p' : ''}">${lab}</span></div><div class="${av > bv ? 'win' : ''}">${who(a)}</div><div class="${bv > av ? 'win' : ''}">${who(b)}</div></div>`; };
     let html = head;
     for (const slot of ['C', '1B', '2B', 'SS', '3B', 'OF', 'FLEX']) {
